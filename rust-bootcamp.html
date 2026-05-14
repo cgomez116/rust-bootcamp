@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rust Bootcamp — C++ 2003 → Rust</title>
+<style>
+:root {
+  --bg:#0d1117; --surface:#161b22; --surface2:#21262d; --border:#30363d;
+  --text:#e6edf3; --muted:#8b949e; --accent:#f05133; --blue:#58a6ff;
+  --green:#3fb950; --yellow:#e3b341; --red:#f85149; --purple:#d2a8ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;line-height:1.6}
+/* sidebar */
+#sb{width:260px;flex-shrink:0;position:fixed;top:0;left:0;bottom:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;z-index:50}
+.sb-head{padding:18px 16px 12px;border-bottom:1px solid var(--border)}
+.sb-logo{font-size:17px;font-weight:800;color:var(--accent);margin-bottom:3px}
+.sb-sub{font-size:11px;color:var(--muted)}
+.sb-prog{padding:11px 16px;border-bottom:1px solid var(--border)}
+.sb-prog-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px}
+.bar-bg{height:4px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--yellow));width:0%;transition:width .4s ease;border-radius:2px}
+#nav{list-style:none;padding:6px 0;flex:1}
+#nav li a{display:flex;align-items:center;gap:9px;padding:8px 16px;text-decoration:none;color:var(--muted);font-size:13px;border-left:3px solid transparent;transition:all .15s;cursor:pointer}
+#nav li a:hover{color:var(--text);background:var(--surface2)}
+#nav li a.active{color:var(--accent);border-left-color:var(--accent);background:rgba(240,81,51,.07)}
+#nav li a.done{color:var(--green)}
+#nav li a.done .chk{opacity:1}
+.num{font-size:10px;font-weight:700;background:var(--surface2);color:var(--muted);border-radius:3px;padding:1px 6px;min-width:26px;text-align:center;flex-shrink:0}
+.chk{margin-left:auto;opacity:0;color:var(--green);font-size:13px}
+/* main */
+#main{margin-left:260px;flex:1;min-width:0}
+.section{max-width:860px;padding:52px 60px;display:none;border-bottom:1px solid var(--border)}
+.section.visible{display:block}
+/* hero */
+.pill{display:inline-block;padding:3px 12px;border-radius:20px;background:rgba(240,81,51,.12);color:var(--accent);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:16px}
+#hero h1{font-size:36px;font-weight:800;line-height:1.15;margin-bottom:16px}
+#hero h1 span{background:linear-gradient(120deg,#f05133,#e3b341);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.lead{font-size:16px;color:#c9d1d9;max-width:580px;margin-bottom:32px}
+.stats{display:flex;gap:36px;margin-bottom:40px;flex-wrap:wrap}
+.stat .n{font-size:32px;font-weight:800;color:var(--accent)}
+.stat .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:28px}
+.mod-card{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:7px;padding:14px;cursor:pointer;transition:all .15s}
+.mod-card:hover{background:var(--surface2);border-color:var(--accent)}
+.mod-card .cn{font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.mod-card h3{font-size:13px;font-weight:700;color:var(--text);margin:0}
+.mod-card p{font-size:12px;color:var(--muted);margin:3px 0 0}
+/* section headers */
+.badge{display:inline-block;padding:2px 10px;border-radius:3px;background:rgba(240,81,51,.12);color:var(--accent);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+.section h2{font-size:28px;font-weight:800;margin-bottom:8px}
+.section .sub{color:var(--muted);font-size:15px;margin-bottom:28px;padding-bottom:22px;border-bottom:1px solid var(--border)}
+.section h3{font-size:18px;font-weight:700;margin:28px 0 10px}
+.section p{font-size:15px;color:#c9d1d9;margin-bottom:13px}
+/* callout boxes */
+.box{border-radius:7px;padding:15px 19px;margin:16px 0;border-left:4px solid;font-size:14px;line-height:1.65}
+.box-t{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+.box.cpp{background:rgba(88,166,255,.06);border-color:var(--blue)}.box.cpp .box-t{color:var(--blue)}
+.box.warn{background:rgba(240,81,51,.06);border-color:var(--accent)}.box.warn .box-t{color:var(--accent)}
+.box.tip{background:rgba(63,185,80,.06);border-color:var(--green)}.box.tip .box-t{color:var(--green)}
+.box.rule{background:rgba(227,179,65,.06);border-color:var(--yellow)}.box.rule .box-t{color:var(--yellow)}
+/* code */
+.cw{margin:13px 0}
+.cl{display:inline-block;padding:4px 13px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;border-radius:5px 5px 0 0}
+.lr{background:rgba(240,81,51,.18);color:var(--accent)}
+.lc{background:rgba(88,166,255,.15);color:var(--blue)}
+.lb{background:rgba(63,185,80,.15);color:var(--green)}
+.lt{background:rgba(227,179,65,.15);color:var(--yellow)}
+pre{background:#010409;border:1px solid var(--border);border-radius:0 8px 8px 8px;padding:17px 19px;overflow-x:auto;font-family:'JetBrains Mono','Fira Code',Consolas,monospace;font-size:12.5px;line-height:1.7;tab-size:4}
+.kw{color:#ff7b72}.ty{color:#79c0ff}.nm{color:#ffa657}.st{color:#a5d6ff}.cm{color:#8b949e;font-style:italic}.mc{color:#79c0ff}.lf{color:#e3b341}.at{color:#79c0ff}
+/* compare */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.cmp-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.cmp-lbl.cpp{color:var(--blue)}.cmp-lbl.rust{color:var(--accent)}
+.cmp pre{border-radius:6px;margin:0}
+/* tables */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}
+th{padding:9px 13px;text-align:left;border-bottom:2px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+th:first-child{color:var(--blue)}th:last-child{color:var(--accent)}
+td{padding:8px 13px;border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:12px;vertical-align:top}
+tr:hover td{background:var(--surface2)}
+/* diagrams */
+.diag{background:#010409;border:1px solid var(--border);border-radius:8px;padding:20px 16px 16px;margin:20px 0}
+.diag-t{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:14px}
+/* exercises */
+.exwrap{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 22px;margin:28px 0 14px}
+.ex-t{font-size:14px;font-weight:700;color:var(--yellow);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.exlist{list-style:none;padding:0}
+.exlist li{display:flex;align-items:flex-start;gap:9px;padding:7px 0;font-size:14px;color:#c9d1d9;border-bottom:1px solid var(--border)}
+.exlist li:last-child{border-bottom:none}
+.exlist li input[type=checkbox]{margin-top:3px;accent-color:var(--green);cursor:pointer;width:14px;height:14px;flex-shrink:0}
+.exlist li code{background:var(--surface2);padding:0 5px;border-radius:3px;font-family:monospace;font-size:12px}
+/* footer */
+.mf{display:flex;justify-content:space-between;align-items:center;margin-top:40px;padding-top:20px;border-top:1px solid var(--border)}
+.btn{padding:8px 18px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:600;transition:all .15s}
+.btn-done{background:rgba(63,185,80,.12);color:var(--green);border:1px solid rgba(63,185,80,.4)}
+.btn-done:hover{background:rgba(63,185,80,.22)}
+.btn-done.completed{opacity:.5;cursor:default}
+.btn-next{background:var(--accent);color:#fff}
+.btn-next:hover{filter:brightness(1.1)}
+code{background:var(--surface2);padding:1px 6px;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:.88em}
+ul,ol{padding-left:22px;margin-bottom:13px}
+ul li,ol li{font-size:15px;color:#c9d1d9;margin:5px 0;line-height:1.65}
+strong{color:var(--text)}
+@media(max-width:768px){#sb{display:none}#main{margin-left:0}.section{padding:24px 20px}.cmp{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sb">
+  <div class="sb-head">
+    <div class="sb-logo">🦀 Rust Bootcamp</div>
+    <div class="sb-sub">C++ 2003 → Modern Rust</div>
+  </div>
+  <div class="sb-prog">
+    <div class="sb-prog-lbl"><span>Progress</span><span id="prog-txt">0 / 10</span></div>
+    <div class="bar-bg"><div class="bar-fill" id="bar"></div></div>
+  </div>
+  <ul id="nav">
+    <li><a data-id="hero" class="active"><span class="num">★</span>Overview<span class="chk">✓</span></a></li>
+    <li><a data-id="m1"><span class="num">01</span>Tooling &amp; Cargo<span class="chk">✓</span></a></li>
+    <li><a data-id="m2"><span class="num">02</span>Variables &amp; Types<span class="chk">✓</span></a></li>
+    <li><a data-id="m3"><span class="num">03</span>Ownership<span class="chk">✓</span></a></li>
+    <li><a data-id="m4"><span class="num">04</span>Structs &amp; Enums<span class="chk">✓</span></a></li>
+    <li><a data-id="m5"><span class="num">05</span>Error Handling<span class="chk">✓</span></a></li>
+    <li><a data-id="m6"><span class="num">06</span>Collections<span class="chk">✓</span></a></li>
+    <li><a data-id="m7"><span class="num">07</span>Traits<span class="chk">✓</span></a></li>
+    <li><a data-id="m8"><span class="num">08</span>Generics &amp; Lifetimes<span class="chk">✓</span></a></li>
+    <li><a data-id="m9"><span class="num">09</span>Modules &amp; Testing<span class="chk">✓</span></a></li>
+    <li><a data-id="m10"><span class="num">10</span>Capstone Project<span class="chk">✓</span></a></li>
+  </ul>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+
+<!-- ══════════════════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════════════════ -->
+<section class="section visible" id="hero">
+  <div class="pill">Interactive Bootcamp</div>
+  <h1>C++ 2003 → <span>Rust</span></h1>
+  <p class="lead">Every concept is mapped to something you already know. Work through the modules in order — Ownership (Module 3) is the hardest mind-shift; everything else will click once that lands.</p>
+  <div class="stats">
+    <div class="stat"><div class="n">10</div><div class="l">Modules</div></div>
+    <div class="stat"><div class="n">~15h</div><div class="l">Est. time</div></div>
+    <div class="stat"><div class="n">40+</div><div class="l">Exercises</div></div>
+    <div class="stat"><div class="n">12</div><div class="l">Diagrams</div></div>
+  </div>
+  <div class="mod-grid" id="mod-grid"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     MODULE 1 — TOOLING
+═══════════════════════════════════════════════════════ -->
+<section class="section" id="m1">
+  <div class="badge">Module 01</div>
+  <h2>Tooling &amp; Cargo</h2>
+  <p class="sub">Cargo replaces <code>g++</code>, <code>make</code>, and a package manager all at once. You will never write a Makefile.</p>
+
+  <h3>Install Rust</h3>
+  <div class="cw"><div class="cl lb">bash</div>
+  <pre data-lang="bash">curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source ~/.cargo/env
+rustc --version    # rustc 1.7x.x</pre></div>
+
+  <h3>Cargo Workflow</h3>
+  <div class="diag">
+    <div class="diag-t">Build &amp; run pipeline</div>
+    <svg viewBox="0 0 700 110" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono',monospace">
+      <!-- boxes -->
+      <rect x="10" y="35" width="130" height="42" rx="6" fill="#1a2744" stroke="#58a6ff" stroke-width="1.5"/>
+      <text x="75" y="53" text-anchor="middle" fill="#a5d6ff" font-size="11" font-weight="bold">src/main.rs</text>
+      <text x="75" y="69" text-anchor="middle" fill="#8b949e" font-size="10">your code</text>
+
+      <rect x="10" y="88" width="130" height="18" rx="4" fill="#1a2e1a" stroke="#3fb950" stroke-width="1"/>
+      <text x="75" y="101" text-anchor="middle" fill="#3fb950" font-size="10">Cargo.toml</text>
+
+      <!-- arrow 1 -->
+      <line x1="140" y1="56" x2="188" y2="56" stroke="#f05133" stroke-width="2" marker-end="url(#arr)"/>
+
+      <rect x="190" y="35" width="140" height="42" rx="6" fill="#2a1a10" stroke="#f05133" stroke-width="1.5"/>
+      <text x="260" y="53" text-anchor="middle" fill="#ffa657" font-size="11" font-weight="bold">cargo build</text>
+      <text x="260" y="69" text-anchor="middle" fill="#8b949e" font-size="10">rustc + linker</text>
+
+      <!-- arrow 2 -->
+      <line x1="330" y1="56" x2="378" y2="56" stroke="#f05133" stroke-width="2" marker-end="url(#arr)"/>
+
+      <rect x="380" y="35" width="145" height="42" rx="6" fill="#1a2e1a" stroke="#3fb950" stroke-width="1.5"/>
+      <text x="452" y="53" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="bold">target/debug/</text>
+      <text x="452" y="69" text-anchor="middle" fill="#8b949e" font-size="10">binary output</text>
+
+      <!-- arrow 3 -->
+      <line x1="525" y1="56" x2="573" y2="56" stroke="#f05133" stroke-width="2" marker-end="url(#arr)"/>
+
+      <rect x="575" y="35" width="115" height="42" rx="6" fill="#1e1e2e" stroke="#d2a8ff" stroke-width="1.5"/>
+      <text x="632" y="53" text-anchor="middle" fill="#d2a8ff" font-size="11" font-weight="bold">./program</text>
+      <text x="632" y="69" text-anchor="middle" fill="#8b949e" font-size="10">runs!</text>
+
+      <!-- labels below arrows -->
+      <text x="164" y="48" text-anchor="middle" fill="#8b949e" font-size="9">compile</text>
+      <text x="354" y="48" text-anchor="middle" fill="#8b949e" font-size="9">output</text>
+      <text x="549" y="48" text-anchor="middle" fill="#8b949e" font-size="9">execute</text>
+
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#f05133"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+
+  <h3>Key Commands</h3>
+  <div class="cw"><div class="cl lb">bash</div>
+  <pre data-lang="bash">cargo new my_project    # create new project (src/main.rs + Cargo.toml)
+cargo run               # compile and run (debug build)
+cargo build             # compile only → target/debug/
+cargo build --release   # optimized → target/release/
+cargo check             # type-check without producing binary (fast!)
+cargo test              # run all tests
+cargo doc --open        # build and open documentation
+cargo add serde         # add a dependency (like apt-get for libraries)</pre></div>
+
+  <div class="box cpp"><div class="box-t">C++ 2003 Parallel</div>
+  <code>g++ main.cpp -o main &amp;&amp; ./main</code> → <code>cargo run</code><br>
+  <code>make</code> → <code>cargo build</code><br>
+  Finding/linking libs manually → <code>cargo add &lt;crate&gt;</code> (one command, version-locked)</div>
+
+  <h3>Hello World</h3>
+  <div class="cw"><div class="cl lr">Rust</div>
+  <pre data-lang="rust">fn main() {
+    println!("Hello, ULX3S!");           // println! is a macro, not a function
+    println!("hex: {:#010x}", 0xDEAD);   // → hex: 0x0000dead
+    println!("bin: {:08b}", 0b1010);     // → bin: 00001010
+}</pre></div>
+
+  <div class="exwrap">
+    <div class="ex-t">⚡ Exercises</div>
+    <ul class="exlist">
+      <li><input type="checkbox">Run <code>cargo new hello</code>, print <code>"Hello, ULX3S!"</code>.</li>
+      <li><input type="checkbox">Print <code>0xFF</code> in hex, binary, and decimal using format specifiers.</li>
+      <li><input type="checkbox">Run <code>cargo check</code> — notice it's faster than <code>cargo build</code>.</li>
+    </ul>
+  </div>
+  <div class="mf">
+    <button class="btn btn-done" data-mod="m1">Mark Complete</button>
+    <button class="btn btn-next" data-next="m2">Next: Variables →</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     MODULE 2 — VARIABLES & TYPES
+═══════════════════════════════════════════════════════ -->
+<section class="section" id="m2">
+  <div class="badge">Module 02</div>
+  <h2>Variables &amp; Types</h2>
+  <p class="sub">The first surprise: variables are immutable by default. You opt <em>in</em> to mutation.</p>
+
+  <h3>Immutability by Default</h3>
+
+  <div class="diag">
+    <div class="diag-t">Mutability model — opposite of C++ 2003</div>
+    <svg viewBox="0 0 680 160" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono',monospace">
+      <!-- Immutable side -->
+      <rect x="30" y="20" width="270" height="120" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+      <text x="165" y="45" text-anchor="middle" fill="#8b949e" font-size="11" font-weight="bold" text-transform="uppercase">IMMUTABLE (default)</text>
+      <rect x="60" y="58" width="210" height="36" rx="5" fill="#1a2744" stroke="#58a6ff" stroke-width="1.5"/>
+      <text x="165" y="75" text-anchor="middle" fill="#a5d6ff" font-size="13" font-family="'JetBrains Mono',monospace">let x = 5;</text>
+      <text x="165" y="89" text-anchor="middle" fill="#8b949e" font-size="10">like C++ const int x = 5;</text>
+      <!-- lock icon -->
+      <rect x="148" y="108" width="34" height="25" rx="3" fill="#30363d" stroke="#58a6ff" stroke-width="1.5"/>
+      <path d="M155 108 Q165 96 175 108" fill="none" stroke="#58a6ff" stroke-width="2"/>
+      <circle cx="165" cy="122" r="3" fill="#58a6ff"/>
+      <text x="190" y="124" fill="#8b949e" font-size="11">read-only</text>
+
+      <!-- Mutable side -->
+      <rect x="380" y="20" width="270" height="120" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+      <text x="515" y="45" text-anchor="middle" fill="#8b949e" font-size="11" font-weight="bold">MUTABLE (opt-in)</text>
+      <rect x="410" y="58" width="210" height="36" rx="5" fill="#1a2e1a" stroke="#3fb950" stroke-width="1.5"/>
+      <text x="515" y="75" text-anchor="middle" fill="#3fb950" font-size="13" font-family="'JetBrains Mono',monospace">let mut y = 5;</text>
+      <text x="515" y="89" text-anchor="middle" fill="#8b949e" font-size="10">like C++ int y = 5;</text>
+      <!-- pencil icon -->
+      <rect x="490" y="108" width="22" height="22" rx="3" fill="#30363d" stroke="#3fb950" stroke-width="1.5"/>
+      <text x="501" y="123" text-anchor="middle" fill="#3fb950" font-size="13">✏</text>
+      <text x="520" y="122" fill="#8b949e" font-size="11">can reassign</text>
+
+      <!-- middle arrow with label -->
+      <text x="340" y="90" text-anchor="middle" fill="#f05133" font-size="18">+mut</text>
+      <line x1="300" y1="80" x2="375" y2="80" stroke="#f05133" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr2)"/>
+      <defs>
+        <marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#f05133"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+
+  <div class="cw"><div class="cl lr">Rust</div>
+  <pre data-lang="rust">let x = 5;          // immutable — compiler error if you try to change it
+let mut y = 5;      // mutable
+y += 1;             // ok
+
+// Shadowing — re-declare same name (not mutation):
+let z = 5;
+let z = z * 2;      // new z, shadows old z — this is fine and idiomatic
+let z = z + 1;      // z is now 11</pre></div>
+
+  <h3>Type System</h3>
+
+  <table>
+    <thead><tr><th>C++ 2003</th><th>Rust</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>int8_t / int</td><td>i8 / i32</td><td>signed, explicit size</td></tr>
+      <tr><td>uint8_t / uint32_t</td><td>u8 / u32</td><td>unsigned</td></tr>
+      <tr><td>float / double</td><td>f32 / f64</td><td>IEEE 754</td></tr>
+      <tr><td>bool</td><td>bool</td><td>same</td></tr>
+      <tr><td>size_t</td><td>usize</td><td>pointer-sized unsigned</td></tr>
+      <tr><td>(no equivalent)</td><td>i128 / u128</td><td>128-bit integers</td></tr>
+      <tr><td>char (8-bit)</td><td>char (Unicode scalar, 4 bytes)</td><td>not the same!</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box warn"><div class="box-t">Mind Shift</div>
+  Integer overflow is a <strong>compile-time error in debug builds</strong> and wraps in release. There is no silent undefined behavior like C++. Use <code>.wrapping_add()</code>, <code>.saturating_add()</code>, or <code>.checked_add()</code> for intentional wrapping.</div>
+
+  <h3>Functions</h3>
+  <div class="cw"><div class="cl lr">Rust</div>
+  <pre data-lang="rust">// No semicolon on last expression = implicit return
+fn add(a: i32, b: i32) -> i32 {
+    a + b                // same as: return a + b;
+}
+
+// Explicit return is also valid (use when returning early)
+fn clamp(val: i32, lo: i32, hi: i32) -> i32 {
+    if val &lt; lo { return lo; }
+    if val &gt; hi { return hi; }
+    val
+}
+
+// Unit return (void in C++)
+fn print_val(x: u32) {
+    println!("{:#010x}", x);
+    // implicitly returns ()
+}</pre></div>
+
+  <div class="exwrap">
+    <div class="ex-t">⚡ Exercises</div>
+    <ul class="exlist">
+      <li><input type="checkbox">Write <code>fn clamp(val: i32, lo: i32, hi: i32) -&gt; i32</code>.</li>
+      <li><input type="checkbox">Write <code>fn is_power_of_two(n: u32) -&gt; bool</code> using <code>n &amp; (n-1) == 0</code>.</li>
+      <li><input type="checkbox">Try assigning to an immutable binding — read the compiler error carefully.</li>
+    </ul>
+  </div>
+  <div class="mf">
+    <button class="btn btn-done" data-mod="m2">Mark Complete</button>
+    <button class="btn btn-next" data-next="m3">Next: Ownership →</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     MODULE 3 — OWNERSHIP
+═══════════════════════════════════════════════════════ -->
+<section class="section" id="m3">
+  <div class="badge">Module 03</div>
+  <h2>Ownership</h2>
+  <p class="sub">The single biggest concept in Rust. Everything else exists to support this. Take your time here.</p>
+
+  <div class="box warn"><div class="box-t">Mind Shift</div>
+  In C++ 2003 the compiler trusts you to manage memory correctly. In Rust, the compiler <strong>proves</strong> correctness at compile time with zero runtime overhead. Use-after-free, double-free, and data races become impossible — not just unlikely.</div>
+
+  <h3>Stack vs Heap — A Refresher</h3>
+  <div class="diag">
+    <div class="diag-t">How String is laid out in memory</div>
+    <svg viewBox="0 0 680 200" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono',monospace">
+      <!-- Stack column -->
+      <text x="140" y="25" text-anchor="middle" fill="#58a6ff" font-size="12" font-weight="bold">STACK</text>
+      <rect x="50" y="35" width="180" height="130" rx="5" fill="#0a1628" stroke="#30363d" stroke-width="1"/>
+
+      <rect x="60" y="45" width="160" height="30" rx="4" fill="#1a2744" stroke="#58a6ff" stroke-width="1.5"/>
+      <text x="100" y="58" fill="#8b949e" font-size="10">ptr</text>
+      <text x="180" y="58" fill="#79c0ff" font-size="10" text-anchor="end">────────────────────→</text>
+      <text x="100" y="68" fill="#8b949e" font-size="9">pointer to heap</text>
+
+      <rect x="60" y="82" width="160" height="25" rx="4" fill="#1a2744" stroke="#58a6ff" stroke-width="1"/>
+      <text x="100" y="98" fill="#8b949e" font-size="10">len = 5</text>
+
+      <rect x="60" y="112" width="160" height="25" rx="4" fill="#1a2744" stroke="#58a6ff" stroke-width="1"/>
+      <text x="100" y="128" fill="#8b949e" font-size="10">cap = 5</text>
+
+      <text x="140" y="175" text-anchor="middle" fill="#8b949e" font-size="10">(s lives here)</text>
+
+      <!-- Arrow from stack to heap -->
+      <line x1="215" y1="60" x2="385" y2="80" stroke="#58a6ff" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrb)"/>
+
+      <!-- Heap column -->
+      <text x="520" y="25" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="bold">HEAP</text>
+      <rect x="390" y="35" width="265" height="130" rx="5" fill="#0a1a0a" stroke="#30363d" stroke-width="1"/>
+
+      <rect x="400" y="50" width="40" height="95" rx="4" fill="#1a2e1a" stroke="#3fb950" stroke-width="1.5"/>
+      <text x="420" y="73" text-anchor="middle" fill="#a5d6ff" font-size="14">'h'</text>
+      <rect x="441" y="50" width="40" height="95" rx="4" fill="#1a2e1a" stroke="#3fb950" stroke-width="1"/>
+      <text x="461" y="73" text-anchor="middle" fill="#a5d6ff" font-size="14">'e'</text>
+      <rect x="482" y="50" width="40" height="95" rx="4" fill="#1a2e1a" stroke="#3fb950" stroke-width="1"/>
+      <text x="502" y="73" text-anchor="middle" fill="#a5d6ff" font-size="14">'l'</text>
+      <rect x="523" y="50" width="40" height="95" rx="4" fill="#1a2e1a" stroke="#3fb950" stroke-width="1"/>
+      <text x="543" y="73" text-anchor="middle" fill="#a5d6ff" font-size="14">'l'</text>
+      <rect x="564" y="50" width="40" height="95" rx="4" fill="#1a2e1a" stroke="#3fb950" stroke-width="1"/>
+      <text x="584" y="73" text-anchor="middle" fill="#a5d6ff" font-size="14">'o'</text>
+
+      <text x="520" y="160" text-anchor="middle" fill="#8b949e" font-size="10">(actual bytes, owned by s)</text>
+
+      <defs>
+        <marker id="arrb" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#58a6ff"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+
+  <h3>The Ownership Rule</h3>
+  <div class="box rule"><div class="box-t">The One Rule</div>
+  Every value has <strong>exactly one owner</strong>. When the owner goes out of scope, the value is automatically freed (no <code>delete</code>, no GC).</div>
+
+  <h3>Move Semantics — Assignment Transfers Ownership</h3>
+
+  <div class="diag">
+    <div class="diag-t">What happens when you assign a String to another variable</div>
+    <svg viewBox="0 0 680 220" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono',monospace">
+      <!-- BEFORE -->
+      <text x="170" y="22" text-anchor="middle" fill="#e3b341" font-size="11" font-weight="bold">BEFORE: let s1 = String::from("hello");</text>
+
+      <rect x="30" y="35" width="90" height="45" rx="5" fill="#1a2744" stroke="#58a6ff" stroke-width="1.5"/>
+      <text x="75" y="54" text-anchor="middle" fill="#79c0ff" font-size="12" font-weight="bold">s1</text>
+      <text x="75" y="70" text-anchor="middle" fill="#8b949e" font-size="9">owner</text>
+
+      <line x1="120" y1="57" x2="170" y2="57" stroke="#58a6ff" stroke-width="2" marker-end="url(#arrc)"/>
+
+      <rect x="172" y="35" width="100" height="45" rx="5" fill="#1a2e1a" stroke="#3fb950" stroke-width="1.5"/>
+      <text x="222" y="61" text-anchor="middle" fill="#3fb950" font-size="13">"hello"</text>
+
+      <!-- AFTER -->
+      <text x="490" y="22" text-anchor="middle" fill="#e3b341" font-size="11" font-weight="bold">AFTER: let s2 = s1;  // s1 moved!</text>
+
+      <!-- s1 invalid -->
+      <rect x="300" y="35" width="90" height="45" rx="5" fill="#2e1a1a" stroke="#f85149" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <text x="345" y="54" text-anchor="middle" fill="#f85149" font-size="12" font-weight="bold">s1</text>
+      <text x="345" y="70" text-anchor="middle" fill="#f85149" font-size="9">INVALID ✗</text>
+      <!-- strikethrough line -->
+      <line x1="300" y1="35" x2="390" y2="80" stroke="#f85149" stroke-width="2"/>
+      <line x1="390" y1="35" x2="300" y2="80" stroke="#f85149" stroke-width="2"/>
+
+      <!-- s2 valid -->
+      <rect x="420" y="35" width="90" height="45" rx="5" fill="#1a2744" stroke="#58a6ff" stroke-width="1.5"/>
+      <text x="465" y="54" text-anchor="middle" fill="#79c0ff" font-size="12" font-weight="bold">s2</text>
+      <text x="465" y="70" text-anchor="middle" fill="#8b949e" font-size="9">new owner</text>
+
+      <line x1="510" y1="57" x2="558" y2="57" stroke="#58a6ff" stroke-width="2" marker-end="url(#arrc)"/>
+
+      <rect x="560" y="35" width="100" height="45" rx="5" fill="#1a2e1a" stroke="#3fb950" stroke-width="1.5"/>
+      <text x="610" y="61" text-anchor="middle" fill="#3fb950" font-size="13">"hello"</text>
+
+      <!-- Error callout -->
+      <rect x="30" y="110" width="280" height="55" rx="6" fill="#2e1a1a" stroke="#f85149" stroke-width="1.5"/>
+      <text x="170" y="130" text-anchor="middle" fill="#f85149" font-size="11" font-weight="bold">COMPILER ERROR:</text>
+      <text x="170" y="148" text-anchor="middle" fill="#ffa657" font-size="11">use of moved value: `s1`</text>
+      <text x="170" y="162" text-anchor="middle" fill="#8b949e" font-size="10">println!("{}", s1);  // ← this would fail</text>
+
+      <!-- Copy types note -->
+      <rect x="360" y="110" width="300" height="55" rx="6" fill="#1a2e1a" stroke="#3fb950" stroke-width="1.5"/>
+      <text x="510" y="130" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="bold">COPY TYPES (no move):</text>
+      <text x="510" y="148" text-anchor="middle" fill="#a5d6ff" font-size="11">let x: i32 = 5;  let y = x;</text>
+      <text x="510" y="162" text-anchor="middle" fill="#8b949e" font-size="10">x and y both valid — i32 is Copy</text>
+
+      <defs>
+        <marker id="arrc" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#58a6ff"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+
+  <div class="cw"><div class="cl lr">Rust</div>
+  <pre data-lang="rust">let s1 = String::from("hello");
+let s2 = s1;            // s1 is MOVED into s2
+
+println!("{}", s1);     // COMPILE ERROR: use of moved value
+
+// Scalars (i32, f64, bool, etc.) implement Copy — no move:
+let x: i32 = 5;
+let y = x;              // x is copied, both valid
+println!("{} {}", x, y); // fine</pre></div>
+
+  <h3>Borrowing — Lend Without Transferring Ownership</h3>
+
+  <div class="diag">
+    <div class="diag-t">The two valid borrow states — never both at the same time</div>
+    <svg viewBox="0 0 680 230" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono',monospace">
+      <!-- Shared borrows (left) -->
+      <text x="170" y="22" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="bold">STATE A: Multiple Read Borrows (&amp;T)</text>
+
+      <rect x="120" y="100" width="100" height="50" rx="6" fill="#1a2e1a" stroke="#3fb950" stroke-width="2"/>
+      <text x="170" y="122" text-anchor="middle" fill="#3fb950" font-size="13" font-weight="bold">data</text>
+      <text x="170" y="140" text-anchor="middle" fill="#8b949e" font-size="10">original owner</text>
+
+      <!-- borrow arrows -->
+      <rect x="20" y="35" width="75" height="30" rx="4" fill="#0d1117" stroke="#3fb950" stroke-width="1"/>
+      <text x="57" y="53" text-anchor="middle" fill="#3fb950" font-size="11">&amp;T ref1</text>
+      <line x1="57" y1="65" x2="130" y2="100" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrg)"/>
+
+      <rect x="120" y="35" width="75" height="30" rx="4" fill="#0d1117" stroke="#3fb950" stroke-width="1"/>
+      <text x="157" y="53" text-anchor="middle" fill="#3fb950" font-size="11">&amp;T ref2</text>
+      <line x1="157" y1="65" x2="157" y2="100" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrg)"/>
+
+      <rect x="220" y="35" width="75" height="30" rx="4" fill="#0d1117" stroke="#3fb950" stroke-width="1"/>
+      <text x="257" y="53" text-anchor="middle" fill="#3fb950" font-size="11">&amp;T ref3</text>
+      <line x1="230" y1="65" x2="195" y2="100" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrg)"/>
+
+      <text x="170" y="185" text-anchor="middle" fill="#3fb950" font-size="11">✓ Any number of readers</text>
+      <text x="170" y="200" text-anchor="middle" fill="#8b949e" font-size="10">like const T&amp; in C++</text>
+
+      <!-- Exclusive borrow (right) -->
+      <text x="510" y="22" text-anchor="middle" fill="#f05133" font-size="11" font-weight="bold">STATE B: One Write Borrow (&amp;mut T)</text>
+
+      <rect x="460" y="100" width="100" height="50" rx="6" fill="#2a1a10" stroke="#f05133" stroke-width="2"/>
+      <text x="510" y="122" text-anchor="middle" fill="#f05133" font-size="13" font-weight="bold">data</text>
+      <text x="510" y="140" text-anchor="middle" fill="#8b949e" font-size="10">original owner</text>
+
+      <rect x="460" y="35" width="100" height="30" rx="4" fill="#0d1117" stroke="#f05133" stroke-width="2"/>
+      <text x="510" y="53" text-anchor="middle" fill="#f05133" font-size="11" font-weight="bold">&amp;mut T</text>
+      <line x1="510" y1="65" x2="510" y2="100" stroke="#f05133" stroke-width="2" marker-end="url(#arro)"/>
+
+      <text x="510" y="185" text-anchor="middle" fill="#f05133" font-size="11">✓ Exactly one writer</text>
+      <text x="510" y="200" text-anchor="middle" fill="#8b949e" font-size="10">exclusive access — no other refs</text>
+
+      <!-- NEVER BOTH -->
+      <rect x="220" y="195" width="240" height="28" rx="5" fill="#2e1a1a" stroke="#f85149" stroke-width="1.5"/>
+      <text x="340" y="213" text-anchor="middle" fill="#f85149" font-size="12" font-weight="bold">✗ NEVER both at the same time</text>
+
+      <defs>
+        <marker id="arrg" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L7,3 z" fill="#3fb950"/>
+        </marker>
+        <marker id="arro" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L7,3 z" fill="#f05133"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+
+  <div class="cw"><div class="cl lr">Rust</div>
+  <pre data-lang="rust">// Immutable borrow — like const T& in C++
+fn print_length(s: &amp;String) {
+    println!("length: {}", s.len());
+}
+
+// Mutable borrow — like T& in C++
+fn append_world(s: &amp;mut String) {
+    s.push_str(" world");
+}
+
+fn main() {
+    let mut s = String::from("hello");
+    print_length(&amp;s);          // lend read-only; s still valid
+    append_world(&amp;mut s);      // lend mutably
+    println!("{}", s);          // → "hello world"
+}</pre></div>
+
+  <div class="box rule"><div class="box-t">The Borrow Rules</div>
+  <ol>
+    <li>Any number of <strong>immutable borrows</strong> (<code>&amp;T</code>) — OR —</li>
+    <li>Exactly <strong>one mutable borrow</strong> (<code>&amp;mut T</code>)</li>
+    <li>Never both at the same time</li>
+    <li>References must always be valid (no dangling pointers — ever)</li>
+  </ol></div>
+
+  <div class="exwrap">
+    <div class="ex-t">⚡ Exercises</div>
+    <ul class="exlist">
+      <li><input type="checkbox">Write <code>fn sum_vec(v: &amp;Vec&lt;i32&gt;) -&gt; i32</code> that borrows and sums.</li>
+      <li><input type="checkbox">Write <code>fn double_all(v: &amp;mut Vec&lt;i32&gt;)</code> that doubles every element in place.</li>
+      <li><input type="checkbox">Try creating two <code>&amp;mut</code> borrows simultaneously. Read the error carefully.</li>
+    </ul>
+  </div>
+  <div class="mf">
+    <button class="btn btn-done" data-mod="m3">Mark Complete</button>
+    <button class="btn btn-next" data-next="m4">Next: Structs &amp; Enums →</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     MODULE 4 — STRUCTS & ENUMS
+═══════════════════════════════════════════════════════ -->
+<section class="section" id="m4">
+  <div class="badge">Module 04</div>
+  <h2>Structs, Enums &amp; Pattern Matching</h2>
+  <p class="sub">Structs work like C++ structs. Enums are far more powerful — they carry data and replace null pointers.</p>
+
+  <h3>Structs</h3>
+  <div class="cw"><div class="cl lr">Rust</div>
+  <pre data-lang="rust">struct Register {
+    address: u32,
+    value: u8,
+    name: &amp;'static str,   // string literal borrow — ignore 'static for now
+}
+
+impl Register {
+    // "associated function" — like a static method / constructor
+    fn new(address: u32, name: &amp;'static str) -&gt; Register {
+        Register { address, value: 0, name }
+    }
+
+    // &amp;self = immutable method (like const this* in C++)
+    fn read(&amp;self) -&gt; u8 { self.value }
+
+    // &amp;mut self = mutable method (like this* in C++)
+    fn write(&amp;mut self, val: u8) { self.value = val; }
+}
+
+let mut reg = Register::new(0x4000_0000, "CTRL");
+reg.write(0xFF);
+println!("{}: {:#04x}", reg.name, reg.read());</pre></div>
+
+  <h3>Enums — Algebraic Data Types</h3>
+  <p>C++ 2003 enums are named integers. Rust enums can carry different data per variant — think a tagged union but type-safe.</p>
+
+  <div class="diag">
+    <div class="diag-t">Enum variants can carry different data shapes</div>
+    <svg viewBox="0 0 680 210" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono',monospace">
+      <!-- Root -->
+      <rect x="270" y="10" width="140" height="38" rx="6" fill="#2a1a10" stroke="#f05133" stroke-width="2"/>
+      <text x="340" y="33" text-anchor="middle" fill="#f05133" font-size="13" font-weight="bold">enum Signal</text>
+
+      <!-- Lines down -->
+      <line x1="340" y1="48" x2="75" y2="85" stroke="#30363d" stroke-width="1.5"/>
+      <line x1="340" y1="48" x2="210" y2="85" stroke="#30363d" stroke-width="1.5"/>
+      <line x1="340" y1="48" x2="340" y2="85" stroke="#30363d" stroke-width="1.5"/>
+      <line x1="340" y1="48" x2="470" y2="85" stroke="#30363d" stroke-width="1.5"/>
+      <line x1="340" y1="48" x2="610" y2="85" stroke="#30363d" stroke-width="1.5"/>
+
+      <!-- Variants -->
+      <rect x="25" y="85" width="100" height="38" rx="5" fill="#1a2744" stroke="#58a6ff" stroke-width="1.5"/>
+      <text x="75" y="102" text-anchor="middle" fill="#79c0ff" font-size="11" font-weight="bold">High</text>
+      <text x="75" y="116" text-anchor="middle" fill="#8b949e" font-size="9">no data</text>
+
+      <rect x="160" y="85" width="100" height="38" rx="5" fill="#1a2744" stroke="#58a6ff" stroke-width="1.5"/>
+      <text x="210" y="102" text-anchor="middle" fill="#79c0ff" font-size="11" font-weight="bold">Low</text>
+      <text x="210" y="116" text-anchor="middle" fill="#8b949e" font-size="9">no data</text>
+
+      <rect x="295" y="85" width="90" height="38" rx="5" fill="#1a2744" stroke="#58a6ff" stroke-width="1.5"/>
+      <text x="340" y="102" text-anchor="middle" fill="#79c0ff" font-size="11" font-weight="bold">Tri</text>
+      <text x="340" y="116" text-anchor="middle" fill="#8b949e" font-size="9">no data</text>
+
+      <rect x="415" y="85" width="110" height="38" rx="5" fill="#1a2e1a" stroke="#3fb950" stroke-width="1.5"/>
+      <text x="470" y="102" text-anchor="middle" fill="#3fb950" font-size="11" font-weight="bold">Value(u8)</text>
+      <text x="470" y="116" text-anchor="middle" fill="#8b949e" font-size="9">carries a u8</text>
+
+      <rect x="553" y="85" width="117" height="38" rx="5" fill="#1a2e1a" stroke="#3fb950" stroke-width="1.5"/>
+      <text x="611" y="98" text-anchor="middle" fill="#3fb950" font-size="10" font-weight="bold">Named {</text>
+      <text x="611" y="112" text-anchor="middle" fill="#3fb950" font-size="10">bit, label }</text>
+
+      <!-- match exhaustive note -->
+      <rect x="100" y="150" width="480" height="42" rx="6" fill="#0d1117" stroke="#e3b341" stroke-width="1.5"/>
+      <text x="340" y="168" text-anchor="middle" fill="#e3b341" font-size="11" font-weight="bold">match is exhaustive</text>
+      <text x="340" y="184" text-anchor="middle" fill="#8b949e" font-size="10">Compiler errors if any variant is unhandled — no forgotten cases</text>
+    </svg>
+  </div>
+
+  <div class="cw"><div class="cl lr">Rust</div>
+  <pre data-lang="rust">enum Signal {
+    High,
+    Low,
+    Tristate,
+    Value(u8),
+    Named { bit: u8, label: &amp;'static str },
+}
+
+let sig = Signal::Value(42);
+
+match sig {
+    Signal::High    =&gt; println!("1"),
+    Signal::Low     =&gt; println!("0"),
+    Signal::Tristate =&gt; println!("Z"),
+    Signal::Value(v) if v &gt; 127 =&gt; println!("high: {}", v),  // guard
+    Signal::Value(v) =&gt; println!("value: {}", v),
+    Signal::Named { bit, label } =&gt; println!("{}={}", label, bit),
+    // miss any variant = compile error!
+}</pre></div>
+
+  <h3>Option&lt;T&gt; — Replaces NULL</h3>
+  <div class="box warn"><div class="box-t">Mind Shift</div>
+  There are <strong>no null pointers</strong> in Rust. If something might be absent, the type says so: <code>Option&lt;T&gt;</code>. The compiler forces you to handle the absent case.</div>
+
+  <div class="cw"><div class="cl lr">Rust</div>
+  <pre data-lang="rust">fn find_reg(addr: u32) -&gt; Option&lt;Register&gt; {
+    if addr == 0x4000_0000 { Some(Register::new(addr, "CTRL")) }
+    else { None }
+}
+
+// Must handle both cases:
+match find_reg(0x4000_0000) {
+    Some(reg) =&gt; println!("found: {}", reg.name),
+    None      =&gt; println!("not found"),
+}
+
+// Shorter forms:
+let reg = find_reg(0x4000_0000).unwrap();            // panics if None
+let reg = find_reg(0x4000_0000).unwrap_or_else(|| {
+    Register::new(0, "default")
+});
+let name = find_reg(addr).map(|r| r.name);</pre></div>
+
+  <div class="exwrap">
+    <div class="ex-t">⚡ Exercises</div>
+    <ul class="exlist">
+      <li><input type="checkbox">Create <code>struct BitField { value: u32, offset: u8, width: u8 }</code> with <code>extract(&amp;self) -&gt; u32</code> and <code>insert(&amp;mut self, val: u32)</code>.</li>
+      <li><input type="checkbox">Create <code>enum State { Idle, Transmitting(u8), Done }</code>. Write a <code>fn step(s: State) -&gt; State</code> FSM using <code>match</code>.</li>
+      <li><input type="checkbox">Use <code>if let Some(x) = opt_val</code> — a shorthand for single-arm match.</li>
+    </ul>
+  </div>
+  <div class="mf">
+    <button class="btn btn-done" data-mod="m4">Mark Complete</button>
+    <button class="btn btn-next" data-next="m5">Next: Error Handling →</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     MODULE 5 — ERROR HANDLING
+═══════════════════════════════════════════════════════ -->
+<section class="section" id="m5">
+  <div class="badge">Module 05</div>
+  <h2>Error Handling</h2>
+  <p class="sub">Rust has no exceptions. Errors are values. This sounds restrictive — it is actually safer and more composable.</p>
+
+  <h3>Result&lt;T, E&gt;</h3>
+
+  <div class="diag">
+    <div class="diag-t">The two result types replace exceptions, error codes, and NULL pointers</div>
+    <svg viewBox="0 0 680 210" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono',monospace">
+      <!-- Question boxes -->
+      <rect x="100" y="15" width="180" height="36" rx="6" fill="#1a2744" stroke="#58a6ff" stroke-width="1.5"/>
+      <text x="190" y="38" text-anchor="middle" fill="#79c0ff" font-size="12">Might fail?</text>
+
+      <rect x="400" y="15" width="180" height="36" rx="6" fill="#1a2744" stroke="#58a6ff" stroke-width="1.5"/>
+      <text x="490" y="38" text-anchor="middle" fill="#79c0ff" font-size="12">Might be absent?</text>
+
+      <!-- Root types -->
+      <rect x="95" y="80" width="190" height="40" rx="6" fill="#2a1a10" stroke="#f05133" stroke-width="2"/>
+      <text x="190" y="105" text-anchor="middle" fill="#f05133" font-size="14" font-weight="bold">Result&lt;T, E&gt;</text>
+
+      <rect x="395" y="80" width="190" height="40" rx="6" fill="#2a1a10" stroke="#f05133" stroke-width="2"/>
+      <text x="490" y="105" text-anchor="middle" fill="#f05133" font-size="14" font-weight="bold">Option&lt;T&gt;</text>
+
+      <!-- Lines from question to type -->
+      <line x1="190" y1="51" x2="190" y2="80" stroke="#30363d" stroke-width="1.5"/>
+      <line x1="490" y1="51" x2="490" y2="80" stroke="#30363d" stroke-width="1.5"/>
+
+      <!-- Result branches -->
+      <line x1="155" y1="120" x2="95" y2="155" stroke="#3fb950" stroke-width="1.5"/>
+      <line x1="225" y1="120" x2="285" y2="155" stroke="#f85149" stroke-width="1.5"/>
+
+      <rect x="35" y="155" width="120" height="40" rx="5" fill="#1a2e1a" stroke="#3fb950" stroke-width="1.5"/>
+      <text x="95" y="172" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="bold">Ok(value)</text>
+      <text x="95" y="186" text-anchor="middle" fill="#8b949e" font-size="10">success</text>
+
+      <rect x="225" y="155" width="120" height="40" rx="5" fill="#2e1a1a" stroke="#f85149" stroke-width="1.5"/>
+      <text x="285" y="172" text-anchor="middle" fill="#f85149" font-size="12" font-weight="bold">Err(error)</text>
+      <text x="285" y="186" text-anchor="middle" fill="#8b949e" font-size="10">failure info</text>
+
+      <!-- Option branches -->
+      <line x1="455" y1="120" x2="415" y2="155" stroke="#3fb950" stroke-width="1.5"/>
+      <line x1="525" y1="120" x2="565" y2="155" stroke="#30363d" stroke-width="1.5"/>
+
+      <rect x="355" y="155" width="120" height="40" rx="5" fill="#1a2e1a" stroke="#3fb950" stroke-width="1.5"/>
+      <text x="415" y="172" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="bold">Some(value)</text>
+      <text x="415" y="186" text-anchor="middle" fill="#8b949e" font-size="10">present</text>
+
+      <rect x="505" y="155" width="120" height="40" rx="5" fill="#21262d" stroke="#8b949e" stroke-width="1.5"/>
+      <text x="565" y="172" text-anchor="middle" fill="#8b949e" font-size="12" font-weight="bold">None</text>
+      <text x="565" y="186" text-anchor="middle" fill="#8b949e" font-size="10">absent (not NULL)</text>
+    </svg>
+  </div>
+
+  <div class="cw"><div class="cl lr">Rust</div>
+  <pre data-lang="rust">fn parse_hex(s: &amp;str) -&gt; Result&lt;u32, String&gt; {
+    u32::from_str_radix(s, 16)
+        .map_err(|e| e.to_string())
+}
+
+match parse_hex("FF") {
+    Ok(val) =&gt; println!("{}", val),   // → 255
+    Err(e)  =&gt; println!("Error: {}", e),
+}</pre></div>
+
+  <h3>The ? Operator — Propagate Errors Upward</h3>
+  <div class="box cpp"><div class="box-t">C++ 2003 Parallel</div>
+  In C++ you'd write <code>if (err != OK) return err;</code> after every fallible call. <code>?</code> does exactly that — but composable, concise, and type-safe.</div>
+
+  <div class="cmp">
+    <div>
+      <div class="cmp-lbl cpp">C++ 2003 — manual propagation</div>
+      <pre data-lang="cpp">int readConfig(const char* path,
+               std::string* out) {
+    FILE* f = fopen(path, "r");
+    if (!f) return ERR_OPEN;
+    // read...
+    if (err) return ERR_READ;
+    // parse...
+    if (err) return ERR_PARSE;
+    *out = result;
+    return OK;
+}</pre>
+    </div>
+    <div>
+      <div class="cmp-lbl rust">Rust — ? operator</div>
+      <pre data-lang="rust">use std::fs;
+
+fn read_config(path: &amp;str)
+    -&gt; Result&lt;String, std::io::Error&gt;
+{
+    let content = fs::read_to_string(path)?;
+    // ? = early return Err if fails
+    Ok(content.to_uppercase())
+}</pre>
+    </div>
+  </div>
+
+  <div class="exwrap">
+    <div class="ex-t">⚡ Exercises</div>
+    <ul class="exlist">
+      <li><input type="checkbox">Write <code>fn read_hex_file(path: &amp;str) -&gt; Result&lt;u32, String&gt;</code> using <code>?</code>.</li>
+      <li><input type="checkbox">Write a <code>main</code> that calls it and prints the value or a nice error message.</li>
+      <li><input type="checkbox">Practice the distinction: use <code>.unwrap()</code> only in tests/prototypes — never in library code.</li>
+    </ul>
+  </div>
+  <div class="mf">
+    <button class="btn btn-done" data-mod="m5">Mark Complete</button>
+    <button class="btn btn-next" data-next="m6">Next: Collections →</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     MODULE 6 — COLLECTIONS & ITERATORS
+═══════════════════════════════════════════════════════ -->
+<section class="section" id="m6">
+  <div class="badge">Module 06</div>
+  <h2>Collections &amp; Iterators</h2>
+  <p class="sub">Vec is std::vector, but iterators are dramatically more ergonomic than C++ 2003's STL.</p>
+
+  <h3>String vs &amp;str</h3>
+
+  <div class="diag">
+    <div class="diag-t">Two string types — one owned, one borrowed</div>
+    <svg viewBox="0 0 680 170" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono',monospace">
+      <!-- String (owned) -->
+      <rect x="20" y="20" width="290" height="130" rx="8" fill="#0d1117" stroke="#3fb950" stroke-width="1.5"/>
+      <text x="165" y="45" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="bold">String — owned, heap-allocated</text>
+      <rect x="35" y="55" width="260" height="30" rx="4" fill="#1a2e1a" stroke="#3fb950" stroke-width="1"/>
+      <text x="165" y="74" text-anchor="middle" fill="#a5d6ff" font-size="12">let s = String::from("hello")</text>
+      <text x="165" y="100" text-anchor="middle" fill="#8b949e" font-size="11">Like std::string — owns its buffer</text>
+      <text x="165" y="116" text-anchor="middle" fill="#8b949e" font-size="11">Can grow, append, modify</text>
+      <text x="165" y="132" text-anchor="middle" fill="#e3b341" font-size="10">C++ parallel: std::string</text>
+
+      <!-- &amp;str (borrowed) -->
+      <rect x="370" y="20" width="290" height="130" rx="8" fill="#0d1117" stroke="#58a6ff" stroke-width="1.5"/>
+      <text x="515" y="45" text-anchor="middle" fill="#58a6ff" font-size="12" font-weight="bold">&amp;str — borrowed slice</text>
+      <rect x="385" y="55" width="260" height="30" rx="4" fill="#1a2744" stroke="#58a6ff" stroke-width="1"/>
+      <text x="515" y="74" text-anchor="middle" fill="#a5d6ff" font-size="12">let s: &amp;str = "hello"</text>
+      <text x="515" y="100" text-anchor="middle" fill="#8b949e" font-size="11">View into existing string data</text>
+      <text x="515" y="116" text-anchor="middle" fill="#8b949e" font-size="11">Cannot grow or modify</text>
+      <text x="515" y="132" text-anchor="middle" fill="#e3b341" font-size="10">C++ parallel: const char*</text>
+    </svg>
+  </div>
+
+  <div class="box tip"><div class="box-t">Rule of Thumb</div>
+  Function <em>parameters</em> that only read strings take <code>&amp;str</code> (works for both literals and <code>String</code>). Functions that own or modify strings use <code>String</code>.</div>
+
+  <h3>Vec&lt;T&gt;</h3>
+  <div class="cw"><div class="cl lr">Rust</div>
+  <pre data-lang="rust">let mut v: Vec&lt;u32&gt; = Vec::new();
+v.push(0xFF);
+v.push(0xAA);
+
+// or with initializer macro:
+let v = vec![1u32, 2, 3, 4, 5];
+
+// indexing (panics on out-of-bounds):
+let x = v[2];
+
+// safe access returns Option:
+let x = v.get(99);   // None — no crash</pre></div>
+
+  <h3>Iterators — Better Than C++ 2003 STL</h3>
+  <div class="cmp">
+    <div>
+      <div class="cmp-lbl cpp">C++ 2003</div>
+      <pre data-lang="cpp">uint32_t result = 0;
+for (size_t i = 0; i &lt; v.size(); ++i) {
+    if (v[i] % 2 == 0) {
+        result += v[i] * v[i];
+    }
+}
+// sum of squares of even numbers</pre>
+    </div>
+    <div>
+      <div class="cmp-lbl rust">Rust</div>
+      <pre data-lang="rust">let result: u32 = v.iter()
+    .filter(|&amp;&amp;x| x % 2 == 0)
+    .map(|&amp;x| x * x)
+    .sum();
+// same result, zero overhead
+// compiler fuses into one loop</pre>
+    </div>
+  </div>
+
+  <div class="cw"><div class="cl lr">Rust — common iterator patterns</div>
+  <pre data-lang="rust">let v = vec![1u8, 2, 3, 4, 5];
+
+// collect into new Vec:
+let doubled: Vec&lt;u8&gt; = v.iter().map(|&amp;x| x * 2).collect();
+
+// find first match:
+let first_even = v.iter().find(|&amp;&amp;x| x % 2 == 0);  // Option&lt;&amp;u8&gt;
+
+// check all / any:
+let all_positive = v.iter().all(|&amp;x| x &gt; 0);
+
+// enumerate (like range-based for with index):
+for (i, val) in v.iter().enumerate() {
+    println!("{}: {}", i, val);
+}
+
+// fold (like std::accumulate):
+let xor_all = v.iter().fold(0u8, |acc, &amp;x| acc ^ x);</pre></div>
+
+  <div class="exwrap">
+    <div class="ex-t">⚡ Exercises</div>
+    <ul class="exlist">
+      <li><input type="checkbox">Given <code>Vec&lt;u8&gt;</code>, use iterators to XOR all bytes where bit 7 is set.</li>
+      <li><input type="checkbox">Build a <code>HashMap&lt;String, u32&gt;</code> from a <code>Vec&lt;(&amp;str, u32)&gt;</code> using <code>.collect()</code>.</li>
+      <li><input type="checkbox">Write a for loop using <code>.iter()</code> and one using <code>.iter_mut()</code> — understand the difference.</li>
+    </ul>
+  </div>
+  <div class="mf">
+    <button class="btn btn-done" data-mod="m6">Mark Complete</button>
+    <button class="btn btn-next" data-next="m7">Next: Traits →</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     MODULE 7 — TRAITS
+═══════════════════════════════════════════════════════ -->
+<section class="section" id="m7">
+  <div class="badge">Module 07</div>
+  <h2>Traits</h2>
+  <p class="sub">A trait is a named set of behaviors — like a pure-virtual base class or interface, but more composable and with no vtable overhead when used with generics.</p>
+
+  <div class="diag">
+    <div class="diag-t">Trait = contract. Multiple types can implement the same contract.</div>
+    <svg viewBox="0 0 680 210" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono',monospace">
+      <!-- Trait box at top -->
+      <rect x="220" y="10" width="240" height="60" rx="8" fill="#2a1a10" stroke="#f05133" stroke-width="2"/>
+      <text x="340" y="34" text-anchor="middle" fill="#f05133" font-size="13" font-weight="bold">trait Encode</text>
+      <text x="340" y="52" text-anchor="middle" fill="#8b949e" font-size="11">fn encode(&amp;self) -&gt; Vec&lt;u8&gt;;</text>
+      <text x="340" y="64" text-anchor="middle" fill="#8b949e" font-size="10">← required to implement</text>
+
+      <!-- Lines down -->
+      <line x1="280" y1="70" x2="130" y2="120" stroke="#f05133" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <line x1="340" y1="70" x2="340" y2="120" stroke="#f05133" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <line x1="400" y1="70" x2="550" y2="120" stroke="#f05133" stroke-width="1.5" stroke-dasharray="5,3"/>
+
+      <!-- Impl boxes -->
+      <rect x="40" y="120" width="180" height="70" rx="6" fill="#1a2744" stroke="#58a6ff" stroke-width="1.5"/>
+      <text x="130" y="143" text-anchor="middle" fill="#79c0ff" font-size="12" font-weight="bold">struct Packet</text>
+      <text x="130" y="160" text-anchor="middle" fill="#3fb950" font-size="10">impl Encode for Packet</text>
+      <text x="130" y="176" text-anchor="middle" fill="#8b949e" font-size="10">{ id, payload }</text>
+
+      <rect x="250" y="120" width="180" height="70" rx="6" fill="#1a2744" stroke="#58a6ff" stroke-width="1.5"/>
+      <text x="340" y="143" text-anchor="middle" fill="#79c0ff" font-size="12" font-weight="bold">struct Frame</text>
+      <text x="340" y="160" text-anchor="middle" fill="#3fb950" font-size="10">impl Encode for Frame</text>
+      <text x="340" y="176" text-anchor="middle" fill="#8b949e" font-size="10">{ cmd, data }</text>
+
+      <rect x="460" y="120" width="180" height="70" rx="6" fill="#1a2744" stroke="#58a6ff" stroke-width="1.5"/>
+      <text x="550" y="143" text-anchor="middle" fill="#79c0ff" font-size="12" font-weight="bold">struct Register</text>
+      <text x="550" y="160" text-anchor="middle" fill="#3fb950" font-size="10">impl Encode for Register</text>
+      <text x="550" y="176" text-anchor="middle" fill="#8b949e" font-size="10">{ address, value }</text>
+
+      <!-- generic fn -->
+      <rect x="140" y="208" width="400" height="0" rx="4"/>
+      <text x="340" y="206" text-anchor="middle" fill="#e3b341" font-size="11">fn transmit&lt;T: Encode&gt;(item: &amp;T) — works with all three!</text>
+    </svg>
+  </div>
+
+  <div class="cw"><div class="cl lr">Rust</div>
+  <pre data-lang="rust">trait Encode {
+    fn encode(&amp;self) -&gt; Vec&lt;u8&gt;;
+
+    // Default implementation (optional override):
+    fn encoded_len(&amp;self) -&gt; usize {
+        self.encode().len()
+    }
+}
+
+struct Packet { id: u8, payload: Vec&lt;u8&gt; }
+
+impl Encode for Packet {
+    fn encode(&amp;self) -&gt; Vec&lt;u8&gt; {
+        let mut out = vec![self.id];
+        out.extend_from_slice(&amp;self.payload);
+        out
+    }
+}
+
+// Trait bound: T must implement Encode
+fn transmit&lt;T: Encode&gt;(item: &amp;T) {
+    let bytes = item.encode();
+    println!("sending {} bytes: {:02x?}", bytes.len(), bytes);
+}</pre></div>
+
+  <h3>Standard Traits</h3>
+  <table>
+    <thead><tr><th>Trait</th><th>What it does</th><th>C++ parallel</th></tr></thead>
+    <tbody>
+      <tr><td>Display</td><td>{} formatting</td><td>operator&lt;&lt;</td></tr>
+      <tr><td>Debug</td><td>{:?} formatting</td><td>(none standard)</td></tr>
+      <tr><td>Clone</td><td>explicit deep copy (.clone())</td><td>copy constructor</td></tr>
+      <tr><td>Copy</td><td>implicit bitwise copy</td><td>trivially copyable</td></tr>
+      <tr><td>PartialEq</td><td>== and !=</td><td>operator==</td></tr>
+      <tr><td>PartialOrd</td><td>&lt; &gt; &lt;= &gt;=</td><td>operator&lt;</td></tr>
+      <tr><td>Iterator</td><td>iteration protocol</td><td>begin()/end()</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Deriving Traits Automatically</h3>
+  <div class="cw"><div class="cl lr">Rust</div>
+  <pre data-lang="rust">#[derive(Debug, Clone, PartialEq)]
+struct Point { x: f32, y: f32 }
+
+let p = Point { x: 1.0, y: 2.0 };
+let q = p.clone();
+println!("{:?}", p);       // Point { x: 1.0, y: 2.0 }
+println!("{}", p == q);    // true</pre></div>
+
+  <div class="exwrap">
+    <div class="ex-t">⚡ Exercises</div>
+    <ul class="exlist">
+      <li><input type="checkbox">Define a <code>Serialize</code> trait with <code>fn to_bytes(&amp;self) -&gt; Vec&lt;u8&gt;</code>.</li>
+      <li><input type="checkbox">Implement it for <code>struct Frame { cmd: u8, data: [u8; 4] }</code>.</li>
+      <li><input type="checkbox">Write <code>fn transmit&lt;T: Serialize&gt;(item: &amp;T)</code> that prints hex bytes.</li>
+      <li><input type="checkbox">Implement <code>std::fmt::Display</code> for <code>Frame</code> so it pretty-prints.</li>
+    </ul>
+  </div>
+  <div class="mf">
+    <button class="btn btn-done" data-mod="m7">Mark Complete</button>
+    <button class="btn btn-next" data-next="m8">Next: Generics &amp; Lifetimes →</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     MODULE 8 — GENERICS & LIFETIMES
+═══════════════════════════════════════════════════════ -->
+<section class="section" id="m8">
+  <div class="badge">Module 08</div>
+  <h2>Generics &amp; Lifetimes</h2>
+  <p class="sub">Generics work like C++ templates but with explicit constraints. Lifetimes are the second big mind-shift — they prevent dangling references at compile time.</p>
+
+  <h3>Generics</h3>
+  <div class="cmp">
+    <div>
+      <div class="cmp-lbl cpp">C++ 2003 template</div>
+      <pre data-lang="cpp">template&lt;typename T&gt;
+T larger(T a, T b) {
+    return a &gt; b ? a : b;
+    // unconstrained — fails at
+    // instantiation if T has no &gt;
+}</pre>
+    </div>
+    <div>
+      <div class="cmp-lbl rust">Rust generic</div>
+      <pre data-lang="rust">fn larger&lt;T: PartialOrd&gt;(a: T, b: T) -&gt; T {
+    if a &gt; b { a } else { b }
+    // constraint declared upfront
+    // clear error at definition site
+}</pre>
+    </div>
+  </div>
+
+  <div class="cw"><div class="cl lr">Rust — generic struct</div>
+  <pre data-lang="rust">struct Ring&lt;T&gt; {
+    data: Vec&lt;T&gt;,
+    head: usize,
+}
+
+impl&lt;T: Clone&gt; Ring&lt;T&gt; {
+    fn new(capacity: usize, default: T) -&gt; Self {
+        Ring { data: vec![default; capacity], head: 0 }
+    }
+    fn push(&amp;mut self, val: T) {
+        self.data[self.head % self.data.len()] = val;
+        self.head += 1;
+    }
+}</pre></div>
+
+  <h3>Lifetimes</h3>
+  <p>Most of the time the compiler infers lifetimes automatically. You only annotate when you return a reference and the compiler can't figure out which input it came from.</p>
+
+  <div class="diag">
+    <div class="diag-t">Lifetime annotation = constraint on how long the returned reference may live</div>
+    <svg viewBox="0 0 680 180" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono',monospace">
+      <!-- Function signature box -->
+      <rect x="50" y="15" width="580" height="44" rx="7" fill="#1a2744" stroke="#58a6ff" stroke-width="1.5"/>
+      <text x="340" y="33" text-anchor="middle" fill="#8b949e" font-size="11">fn longer</text>
+      <text x="340" y="33" text-anchor="middle" fill="#8b949e" font-size="11" dx="30"> </text>
+      <text x="340" y="48" text-anchor="middle" fill="#a5d6ff" font-size="13" font-family="'JetBrains Mono',monospace">fn longer&lt;'a&gt;(s1: &amp;'a str, s2: &amp;'a str) -&gt; &amp;'a str</text>
+
+      <!-- Lifetime spans -->
+      <text x="60" y="88" fill="#e3b341" font-size="11" font-weight="bold">'a covers all three:</text>
+
+      <rect x="60" y="100" width="12" height="18" rx="2" fill="#e3b341"/>
+      <text x="80" y="113" fill="#8b949e" font-size="11">s1 lives at least as long as 'a</text>
+      <line x1="86" y1="108" x2="560" y2="108" stroke="#e3b341" stroke-width="2"/>
+
+      <rect x="60" y="124" width="12" height="18" rx="2" fill="#e3b341"/>
+      <text x="80" y="137" fill="#8b949e" font-size="11">s2 lives at least as long as 'a</text>
+      <line x1="86" y1="132" x2="480" y2="132" stroke="#e3b341" stroke-width="2"/>
+
+      <rect x="60" y="148" width="12" height="18" rx="2" fill="#f05133"/>
+      <text x="80" y="161" fill="#8b949e" font-size="11">return value lives no longer than 'a  (= shorter of s1, s2)</text>
+      <line x1="86" y1="156" x2="380" y2="156" stroke="#f05133" stroke-width="2"/>
+    </svg>
+  </div>
+
+  <div class="cw"><div class="cl lr">Rust</div>
+  <pre data-lang="rust">// Without lifetime annotation the compiler can't tell
+// which input the return value borrows from.
+fn longer&lt;'a&gt;(s1: &amp;'a str, s2: &amp;'a str) -&gt; &amp;'a str {
+    if s1.len() &gt;= s2.len() { s1 } else { s2 }
+}
+
+// Usage — the compiler verifies the constraint:
+let s1 = String::from("long string");
+let result;
+{
+    let s2 = String::from("xyz");
+    result = longer(s1.as_str(), s2.as_str());
+    println!("{}", result);   // ok — result used while s2 alive
+}
+// println!("{}", result);   // would fail — s2 dropped</pre></div>
+
+  <div class="box tip"><div class="box-t">When you actually need lifetime annotations</div>
+  <ul>
+    <li>Returning a reference when the function takes <strong>multiple</strong> reference parameters</li>
+    <li>Structs that hold references (rare — usually own the data instead)</li>
+    <li>If the compiler gives a lifetime error, add annotations. Don't guess.</li>
+  </ul></div>
+
+  <div class="exwrap">
+    <div class="ex-t">⚡ Exercises</div>
+    <ul class="exlist">
+      <li><input type="checkbox">Write <code>fn first_word(s: &amp;str) -&gt; &amp;str</code> returning a slice of the first word.</li>
+      <li><input type="checkbox">Build a generic <code>struct Stack&lt;T&gt;</code> with <code>push</code>, <code>pop() -&gt; Option&lt;T&gt;</code>, <code>peek() -&gt; Option&lt;&amp;T&gt;</code>.</li>
+      <li><input type="checkbox">Write a function with two <code>&amp;str</code> parameters returning one — add lifetime annotations only when the compiler asks.</li>
+    </ul>
+  </div>
+  <div class="mf">
+    <button class="btn btn-done" data-mod="m8">Mark Complete</button>
+    <button class="btn btn-next" data-next="m9">Next: Modules &amp; Testing →</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     MODULE 9 — MODULES & TESTING
+═══════════════════════════════════════════════════════ -->
+<section class="section" id="m9">
+  <div class="badge">Module 09</div>
+  <h2>Modules &amp; Testing</h2>
+  <p class="sub">Rust's module system replaces header files. Tests are built in — no external framework needed.</p>
+
+  <h3>Module System</h3>
+
+  <div class="diag">
+    <div class="diag-t">Module tree — files map to modules</div>
+    <svg viewBox="0 0 680 200" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono',monospace">
+      <!-- Cargo.toml -->
+      <rect x="270" y="8" width="140" height="32" rx="5" fill="#1a2e1a" stroke="#3fb950" stroke-width="1.5"/>
+      <text x="340" y="28" text-anchor="middle" fill="#3fb950" font-size="11">Cargo.toml</text>
+
+      <!-- main.rs (crate root) -->
+      <rect x="250" y="60" width="180" height="38" rx="6" fill="#2a1a10" stroke="#f05133" stroke-width="2"/>
+      <text x="340" y="78" text-anchor="middle" fill="#f05133" font-size="12" font-weight="bold">src/main.rs</text>
+      <text x="340" y="92" text-anchor="middle" fill="#8b949e" font-size="10">crate root</text>
+
+      <line x1="340" y1="40" x2="340" y2="60" stroke="#30363d" stroke-width="1.5"/>
+
+      <!-- mod protocol -->
+      <line x1="280" y1="98" x2="160" y2="135" stroke="#30363d" stroke-width="1.5"/>
+      <line x1="400" y1="98" x2="520" y2="135" stroke="#30363d" stroke-width="1.5"/>
+
+      <rect x="80" y="135" width="160" height="38" rx="5" fill="#1a2744" stroke="#58a6ff" stroke-width="1.5"/>
+      <text x="160" y="153" text-anchor="middle" fill="#79c0ff" font-size="11" font-weight="bold">src/protocol/</text>
+      <text x="160" y="167" text-anchor="middle" fill="#8b949e" font-size="10">mod.rs or protocol.rs</text>
+
+      <rect x="440" y="135" width="160" height="38" rx="5" fill="#1a2744" stroke="#58a6ff" stroke-width="1.5"/>
+      <text x="520" y="153" text-anchor="middle" fill="#79c0ff" font-size="11" font-weight="bold">src/hdmi/</text>
+      <text x="520" y="167" text-anchor="middle" fill="#8b949e" font-size="10">encoder.rs, timing.rs</text>
+
+      <!-- pub use annotations -->
+      <text x="160" y="190" text-anchor="middle" fill="#e3b341" font-size="10">pub mod / pub use</text>
+      <text x="520" y="190" text-anchor="middle" fill="#e3b341" font-size="10">pub struct, pub fn</text>
+    </svg>
+  </div>
+
+  <div class="cw"><div class="cl lr">Rust — modules</div>
+  <pre data-lang="rust">// src/main.rs
+mod protocol;           // loads src/protocol.rs or src/protocol/mod.rs
+use protocol::Frame;    // bring Frame into scope
+
+fn main() {
+    let f = Frame::new(0xAA, vec![1, 2, 3]);
+}
+
+// src/protocol.rs
+pub struct Frame {
+    pub sync: u8,
+    data: Vec&lt;u8&gt;,     // private — only accessible within this module
+}
+
+impl Frame {
+    pub fn new(sync: u8, data: Vec&lt;u8&gt;) -&gt; Self {
+        Frame { sync, data }
+    }
+}</pre></div>
+
+  <h3>Cargo.toml — Adding Dependencies</h3>
+  <div class="cw"><div class="cl lt">Cargo.toml</div>
+  <pre data-lang="toml">[package]
+name = "my_project"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+bitvec = "1.0"</pre></div>
+  <p>Run <code>cargo build</code> — Cargo fetches, compiles, and links everything. No manual include paths, no linker flags.</p>
+
+  <h3>Built-in Testing</h3>
+  <div class="cw"><div class="cl lr">Rust</div>
+  <pre data-lang="rust">fn add(a: i32, b: i32) -&gt; i32 { a + b }
+
+#[cfg(test)]           // only compiled when running tests
+mod tests {
+    use super::*;      // import everything from parent module
+
+    #[test]
+    fn test_add() {
+        assert_eq!(add(2, 3), 5);
+    }
+
+    #[test]
+    fn test_hex_parse() {
+        assert_eq!(u32::from_str_radix("FF", 16).unwrap(), 255);
+    }
+
+    #[test]
+    #[should_panic]
+    fn test_out_of_bounds() {
+        let v = vec![1, 2, 3];
+        let _ = v[99];   // panics
+    }
+}</pre></div>
+
+  <div class="cw"><div class="cl lb">bash</div>
+  <pre data-lang="bash">cargo test               # run all tests
+cargo test test_add      # run specific test by name
+cargo test -- --nocapture  # show println! output during tests</pre></div>
+
+  <div class="exwrap">
+    <div class="ex-t">⚡ Exercises</div>
+    <ul class="exlist">
+      <li><input type="checkbox">Move your Module 7 <code>Serialize</code> code into a <code>protocol</code> module.</li>
+      <li><input type="checkbox">Add tests for your <code>Frame::encode()</code> — check byte count and specific byte values.</li>
+      <li><input type="checkbox">Add the <code>bitvec</code> crate to Cargo.toml and use it for a register bitfield.</li>
+    </ul>
+  </div>
+  <div class="mf">
+    <button class="btn btn-done" data-mod="m9">Mark Complete</button>
+    <button class="btn btn-next" data-next="m10">Next: Capstone →</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════
+     MODULE 10 — CAPSTONE
+═══════════════════════════════════════════════════════ -->
+<section class="section" id="m10">
+  <div class="badge">Module 10 — Capstone</div>
+  <h2>Capstone: UART Frame Encoder/Decoder</h2>
+  <p class="sub">A real project that connects to your Echo work. Uses everything from Modules 1–9.</p>
+
+  <h3>Spec</h3>
+  <div class="diag">
+    <div class="diag-t">Wire format — every field mandatory</div>
+    <svg viewBox="0 0 680 100" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono',monospace">
+      <rect x="20" y="25" width="90" height="50" rx="5" fill="#2a1a10" stroke="#f05133" stroke-width="2"/>
+      <text x="65" y="47" text-anchor="middle" fill="#f05133" font-size="12" font-weight="bold">0xAA</text>
+      <text x="65" y="63" text-anchor="middle" fill="#8b949e" font-size="10">sync byte</text>
+
+      <rect x="120" y="25" width="90" height="50" rx="5" fill="#1a2744" stroke="#58a6ff" stroke-width="1.5"/>
+      <text x="165" y="47" text-anchor="middle" fill="#79c0ff" font-size="12" font-weight="bold">len</text>
+      <text x="165" y="63" text-anchor="middle" fill="#8b949e" font-size="10">1 byte (0–252)</text>
+
+      <rect x="220" y="25" width="280" height="50" rx="5" fill="#1a2e1a" stroke="#3fb950" stroke-width="1.5"/>
+      <text x="360" y="47" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="bold">data[0..len]</text>
+      <text x="360" y="63" text-anchor="middle" fill="#8b949e" font-size="10">variable length payload</text>
+
+      <rect x="510" y="25" width="150" height="50" rx="5" fill="#1a2744" stroke="#e3b341" stroke-width="1.5"/>
+      <text x="585" y="47" text-anchor="middle" fill="#e3b341" font-size="12" font-weight="bold">CRC-8</text>
+      <text x="585" y="63" text-anchor="middle" fill="#8b949e" font-size="10">poly 0x07, covers all</text>
+    </svg>
+  </div>
+
+  <h3>Requirements</h3>
+  <ul>
+    <li><code>struct Frame { data: Vec&lt;u8&gt; }</code></li>
+    <li><code>fn encode(&amp;self) -&gt; Vec&lt;u8&gt;</code> — produces the full wire bytes</li>
+    <li><code>fn decode(bytes: &amp;[u8]) -&gt; Result&lt;Frame, FrameError&gt;</code></li>
+    <li><code>enum FrameError { BadSync, BadCrc, TooShort, PayloadTooLong }</code></li>
+    <li>CRC-8 with polynomial <code>0x07</code> — covers sync + len + data</li>
+    <li>Full test suite: valid round-trip, each error variant, empty payload, max payload</li>
+  </ul>
+
+  <h3>CRC-8 Reference</h3>
+  <div class="cw"><div class="cl lr">Rust</div>
+  <pre data-lang="rust">fn crc8(data: &amp;[u8]) -&gt; u8 {
+    data.iter().fold(0u8, |mut crc, &amp;byte| {
+        crc ^= byte;
+        for _ in 0..8 {
+            if crc &amp; 0x80 != 0 { crc = (crc &lt;&lt; 1) ^ 0x07; }
+            else { crc &lt;&lt;= 1; }
+        }
+        crc
+    })
+}</pre></div>
+
+  <h3>Starter Skeleton</h3>
+  <div class="cw"><div class="cl lr">Rust</div>
+  <pre data-lang="rust">use std::fmt;
+
+const SYNC: u8 = 0xAA;
+
+#[derive(Debug, PartialEq)]
+pub enum FrameError { BadSync, BadCrc, TooShort, PayloadTooLong }
+
+impl fmt::Display for FrameError {
+    fn fmt(&amp;self, f: &amp;mut fmt::Formatter) -&gt; fmt::Result {
+        match self {
+            FrameError::BadSync        =&gt; write!(f, "bad sync byte"),
+            FrameError::BadCrc         =&gt; write!(f, "CRC mismatch"),
+            FrameError::TooShort       =&gt; write!(f, "frame too short"),
+            FrameError::PayloadTooLong =&gt; write!(f, "payload exceeds 252 bytes"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct Frame { pub data: Vec&lt;u8&gt; }
+
+impl Frame {
+    pub fn encode(&amp;self) -&gt; Vec&lt;u8&gt; {
+        todo!()   // your implementation
+    }
+
+    pub fn decode(bytes: &amp;[u8]) -&gt; Result&lt;Frame, FrameError&gt; {
+        todo!()   // your implementation
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn round_trip() {
+        let f = Frame { data: vec![0x01, 0x02, 0x03] };
+        let encoded = f.encode();
+        let decoded = Frame::decode(&amp;encoded).unwrap();
+        assert_eq!(f, decoded);
+    }
+
+    #[test]
+    fn bad_sync() {
+        let mut bytes = Frame { data: vec![0x42] }.encode();
+        bytes[0] = 0xFF;
+        assert_eq!(Frame::decode(&amp;bytes), Err(FrameError::BadSync));
+    }
+
+    // TODO: test BadCrc, TooShort, PayloadTooLong, empty payload
+}</pre></div>
+
+  <div class="box tip"><div class="box-t">What This Exercises</div>
+  Structs, enums, Result, Vec, iterators, impl Display, modules, cargo test — everything in one coherent problem that maps directly to serial protocols in your FPGA projects.</div>
+
+  <div class="exwrap">
+    <div class="ex-t">⚡ Stretch Goals</div>
+    <ul class="exlist">
+      <li><input type="checkbox">Add <code>impl fmt::Display for Frame</code> showing hex bytes.</li>
+      <li><input type="checkbox">Make <code>Frame</code> implement your Module 7 <code>Serialize</code> trait.</li>
+      <li><input type="checkbox">Write a <code>Framer</code> struct that holds a <code>Vec&lt;u8&gt;</code> buffer and has <code>feed(&amp;mut self, byte: u8) -&gt; Option&lt;Frame&gt;</code> — streaming frame detection.</li>
+    </ul>
+  </div>
+  <div class="mf">
+    <button class="btn btn-done" data-mod="m10">Mark Complete</button>
+    <span style="color:var(--green);font-size:14px;font-weight:700">🎉 Bootcamp complete!</span>
+  </div>
+</section>
+
+</div><!-- #main -->
+
+<script>
+// ── Data ─────────────────────────────────────────────
+const MODULES = [
+  { id:'m1',  title:'Tooling & Cargo',       desc:'cargo, rustc, hello world' },
+  { id:'m2',  title:'Variables & Types',     desc:'let, mut, primitives' },
+  { id:'m3',  title:'Ownership',             desc:'move, borrow, the rules' },
+  { id:'m4',  title:'Structs & Enums',       desc:'impl, match, Option' },
+  { id:'m5',  title:'Error Handling',        desc:'Result, ?, no exceptions' },
+  { id:'m6',  title:'Collections',           desc:'Vec, String, iterators' },
+  { id:'m7',  title:'Traits',                desc:'interfaces, derive, bounds' },
+  { id:'m8',  title:'Generics & Lifetimes',  desc:'T: Bound, \'a annotations' },
+  { id:'m9',  title:'Modules & Testing',     desc:'mod, pub, #[test]' },
+  { id:'m10', title:'Capstone Project',      desc:'UART frame encoder/decoder' },
+];
+
+// ── Build hero grid ───────────────────────────────────
+const grid = document.getElementById('mod-grid');
+MODULES.forEach((m, i) => {
+  const card = document.createElement('div');
+  card.className = 'mod-card';
+  card.innerHTML = `<div class="cn">Module ${String(i+1).padStart(2,'0')}</div><h3>${m.title}</h3><p>${m.desc}</p>`;
+  card.addEventListener('click', () => showSection(m.id));
+  grid.appendChild(card);
+});
+
+// ── Navigation ───────────────────────────────────────
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
+  const target = document.getElementById(id);
+  if (target) target.classList.add('visible');
+  document.querySelectorAll('#nav li a').forEach(a => {
+    a.classList.toggle('active', a.dataset.id === id);
+  });
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll('#nav li a').forEach(a => {
+  a.addEventListener('click', e => { e.preventDefault(); showSection(a.dataset.id); });
+});
+
+document.querySelectorAll('.btn-next').forEach(btn => {
+  btn.addEventListener('click', () => showSection(btn.dataset.next));
+});
+
+// ── Progress tracking ─────────────────────────────────
+const DONE_KEY = 'rust-bootcamp-done';
+let done = new Set(JSON.parse(localStorage.getItem(DONE_KEY) || '[]'));
+
+function updateProgress() {
+  const count = done.size;
+  document.getElementById('prog-txt').textContent = `${count} / 10`;
+  document.getElementById('bar').style.width = `${count * 10}%`;
+  document.querySelectorAll('#nav li a').forEach(a => {
+    if (!a.dataset.id || a.dataset.id === 'hero') return;
+    a.classList.toggle('done', done.has(a.dataset.id));
+  });
+}
+
+document.querySelectorAll('.btn-done').forEach(btn => {
+  const mod = btn.dataset.mod;
+  if (done.has(mod)) { btn.textContent = '✓ Completed'; btn.classList.add('completed'); }
+  btn.addEventListener('click', () => {
+    if (done.has(mod)) return;
+    done.add(mod);
+    localStorage.setItem(DONE_KEY, JSON.stringify([...done]));
+    btn.textContent = '✓ Completed';
+    btn.classList.add('completed');
+    updateProgress();
+  });
+});
+
+updateProgress();
+
+// ── Syntax Highlighting ───────────────────────────────
+const KW = new Set(['fn','let','mut','pub','use','mod','struct','impl','trait','enum',
+  'match','if','else','for','while','loop','return','self','Self','where','type',
+  'const','static','move','ref','in','as','crate','super','true','false','unsafe',
+  'async','await','dyn','extern']);
+const TY = new Set(['i8','i16','i32','i64','i128','isize','u8','u16','u32','u64',
+  'u128','usize','f32','f64','bool','char','str','String','Vec','HashMap','HashSet',
+  'Option','Result','Box','Rc','Arc','Cell','RefCell']);
+const VAR = new Set(['Some','None','Ok','Err']);
+
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function hlRust(code) {
+  const out = []; let i = 0;
+  while (i < code.length) {
+    // line comment
+    if (code[i]==='/' && code[i+1]==='/') {
+      let j = code.indexOf('\n', i); if (j===-1) j=code.length;
+      out.push(`<span class="cm">${esc(code.slice(i,j))}</span>`); i=j; continue;
+    }
+    // string
+    if (code[i]==='"') {
+      let j=i+1;
+      while(j<code.length){ if(code[j]==='\\'){j+=2;continue;} if(code[j]==='"'){j++;break;} j++; }
+      out.push(`<span class="st">${esc(code.slice(i,j))}</span>`); i=j; continue;
+    }
+    // attribute #[
+    if (code[i]==='#' && code[i+1]==='[') {
+      let j=code.indexOf(']',i); if(j===-1) j=code.length; else j++;
+      out.push(`<span class="at">${esc(code.slice(i,j))}</span>`); i=j; continue;
+    }
+    // lifetime 'a (not char)
+    if (code[i]==="'" && i+1<code.length && /[a-z_]/.test(code[i+1])) {
+      let j=i+2; while(j<code.length && /[a-z0-9_]/.test(code[j])) j++;
+      if (j<code.length && code[j]==="'") {
+        out.push(`<span class="st">${esc(code.slice(i,j+1))}</span>`); i=j+1;
+      } else {
+        out.push(`<span class="lf">${esc(code.slice(i,j))}</span>`); i=j;
+      }
+      continue;
+    }
+    // number
+    if (/[0-9]/.test(code[i])) {
+      let j=i; while(j<code.length && /[0-9a-fA-Fx_\.uif]/.test(code[j])) j++;
+      out.push(`<span class="nm">${esc(code.slice(i,j))}</span>`); i=j; continue;
+    }
+    // identifier / keyword
+    if (/[a-zA-Z_]/.test(code[i])) {
+      let j=i+1; while(j<code.length && /[a-zA-Z0-9_]/.test(code[j])) j++;
+      const word = code.slice(i,j);
+      // macro: word followed by !
+      if (j<code.length && code[j]==='!') {
+        out.push(`<span class="mc">${esc(word)}!</span>`); i=j+1; continue;
+      }
+      if (KW.has(word)) out.push(`<span class="kw">${esc(word)}</span>`);
+      else if (TY.has(word)) out.push(`<span class="ty">${esc(word)}</span>`);
+      else if (VAR.has(word)) out.push(`<span class="nm">${esc(word)}</span>`);
+      else if (/^[A-Z]/.test(word)) out.push(`<span class="ty">${esc(word)}</span>`);
+      else out.push(esc(word));
+      i=j; continue;
+    }
+    out.push(esc(code[i])); i++;
+  }
+  return out.join('');
+}
+
+function hlBash(code) {
+  return esc(code)
+    .replace(/(#[^\n]*)/g,'<span class="cm">$1</span>')
+    .replace(/\b(cargo|rustc|rustup|curl|source|cd|find)\b/g,'<span class="kw">$1</span>')
+    .replace(/(--[\w-]+|-[\w])/g,'<span class="at">$1</span>');
+}
+
+function hlCpp(code) {
+  const CPPKW = new Set(['int','void','const','return','if','else','for','while',
+    'struct','class','template','typename','new','delete','nullptr','NULL',
+    'size_t','uint8_t','uint32_t','int8_t','int32_t','true','false','include']);
+  const out=[]; let i=0;
+  while(i<code.length){
+    if(code[i]==='/' && code[i+1]==='/'){
+      let j=code.indexOf('\n',i); if(j===-1)j=code.length;
+      out.push(`<span class="cm">${esc(code.slice(i,j))}</span>`); i=j; continue;
+    }
+    if(code[i]==='#'){
+      let j=code.indexOf('\n',i); if(j===-1)j=code.length;
+      out.push(`<span class="at">${esc(code.slice(i,j))}</span>`); i=j; continue;
+    }
+    if(code[i]==='"'){
+      let j=i+1; while(j<code.length){if(code[j]==='\\'){j+=2;continue;}if(code[j]==='"'){j++;break;}j++;}
+      out.push(`<span class="st">${esc(code.slice(i,j))}</span>`); i=j; continue;
+    }
+    if(/[0-9]/.test(code[i])){
+      let j=i; while(j<code.length&&/[0-9a-fA-Fx_\.uU]/.test(code[j]))j++;
+      out.push(`<span class="nm">${esc(code.slice(i,j))}</span>`); i=j; continue;
+    }
+    if(/[a-zA-Z_]/.test(code[i])){
+      let j=i+1; while(j<code.length&&/[a-zA-Z0-9_]/.test(code[j]))j++;
+      const w=code.slice(i,j);
+      if(CPPKW.has(w)) out.push(`<span class="kw">${esc(w)}</span>`);
+      else out.push(esc(w));
+      i=j; continue;
+    }
+    out.push(esc(code[i])); i++;
+  }
+  return out.join('');
+}
+
+document.querySelectorAll('pre[data-lang]').forEach(el => {
+  const lang = el.dataset.lang;
+  const raw = el.textContent;
+  if (lang === 'rust') el.innerHTML = hlRust(raw);
+  else if (lang === 'bash') el.innerHTML = hlBash(raw);
+  else if (lang === 'cpp') el.innerHTML = hlCpp(raw);
+  else el.textContent = raw;
+});
+</script>
+</body>
+</html>
